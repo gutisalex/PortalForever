@@ -126,6 +126,7 @@ local Core = ns.Core
 handlers.frame._OnEvent(nil, "PLAYER_LOGIN")
 local db = Core.db()
 db.enabled = true
+db.autoFillTrade = true -- the shipped default is off; most scenarios below assume supplies are on
 
 local function show(label)
 	local okUI, err = pcall(ns.UI.applyAction)
@@ -375,7 +376,8 @@ local conjCases = {
 	{ { 10140, 28612 }, false, false, "" },
 	{ {}, true, true, "" },
 }
-local knownBefore, sw, sf = IsSpellKnown, db.sellWater, db.sellFood
+local knownBefore, sw, sf, af = IsSpellKnown, db.sellWater, db.sellFood, db.autoFillTrade
+db.autoFillTrade = true
 for _, c in ipairs(conjCases) do
 	local set = {}
 	for _, id in ipairs(c[1]) do set[id] = true end
@@ -385,7 +387,7 @@ for _, c in ipairs(conjCases) do
 	print(string.format("  conj %-34s -> %q", table.concat(c[1], ","), got))
 	if got ~= c[4] then error("conj: expected " .. c[4] .. ", got " .. got) end
 end
-IsSpellKnown, db.sellWater, db.sellFood = knownBefore, sw, sf
+IsSpellKnown, db.sellWater, db.sellFood, db.autoFillTrade = knownBefore, sw, sf, af
 print("  ad: " .. Core.fill(db.msg.ad))
 -- the blacklist: a portal customer who leaves without a tip, then whispers again; a tip in a trade clears it
 Core.clear()
@@ -910,4 +912,40 @@ do
 	if route("CHAT_MSG_WHISPER", "thx", "Ali") ~= "generalportal" then error("chat tab: switched off, the filter should hide nothing") end
 	db.chatTab = true
 	GetChatWindowInfo, FCF_OpenNewWindow = nil, nil
+end
+
+-- autoFillTrade: off by default, so no water/food is sold; on, only the requested kinds
+do
+	if ns.DEFAULTS.autoFillTrade ~= false then error("default: autoFillTrade should be off") end
+	local unitName, targetMoney, addMessage = UnitName, GetTargetTradeMoney, DEFAULT_CHAT_FRAME.AddMessage
+	local said = {}
+	DEFAULT_CHAT_FRAME.AddMessage = function(self, m) said[#said + 1] = m; addMessage(self, m) end
+	GetTargetTradeMoney = function() return 5000 end
+	local autoInvite, autoFill, bonusOn = db.autoInvite, db.autoFillTrade, db.bonusOn
+	db.autoInvite, db.autoFillTrade, db.bonusOn = false, false, true
+	bagItems = { 8079, 8079, 8079, 22895, 22895, 22895 }
+	local function run(name, ask)
+		Core.clear()
+		said = {}
+		UnitName = function(u) if u == "NPC" then return name end return unitName(u) end
+		Core.handleRequest(name, P.parse(ask, true, Core.knownDests()), "Whisper", true)
+		handlers.frame._OnEvent(nil, "TRADE_SHOW")
+		handlers.frame._OnEvent(nil, "TRADE_MONEY_CHANGED")
+		UnitName = unitName
+		return table.concat(said, "\n")
+	end
+	local off = run("Suppliesoff", "water pls")
+	print("  off, water request adds nothing: " .. tostring(off:find("water/food") == nil))
+	if off:find("water/food") then error("autoFillTrade: off must not add water/food") end
+	db.autoFillTrade = true
+	local portalOnly = run("Portonly", "port to og pls")
+	print("  on, portal-only adds nothing: " .. tostring(portalOnly:find("water/food") == nil))
+	if portalOnly:find("water/food") then error("autoFillTrade: a portal-only trade must not add water/food") end
+	local waterOnly = run("Wateronly", "water pls")
+	print("  on, water-only tops up the request: " .. tostring(waterOnly:find("requested water/food") ~= nil))
+	if not waterOnly:find("requested water/food") then error("autoFillTrade: a water request should be topped up when on") end
+	db.autoInvite, db.autoFillTrade, db.bonusOn = autoInvite, autoFill, bonusOn
+	GetTargetTradeMoney, DEFAULT_CHAT_FRAME.AddMessage, UnitName = targetMoney, addMessage, unitName
+	bagItems = nil
+	Core.clear()
 end

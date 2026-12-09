@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Water and food are now opt-in: **Put water/food in the trade window** (Water and food, Portals tab) is off by
+  default, so no supplies are sold until you switch it on (supply requests are not taken and no stock is conjured).
+  With it on, only the kinds the customer asked for are added: a portal-only trade stays portal-only, a water-only
+  customer gets no food, and a big tip no longer adds an unrequested kind.
+  Existing profiles keep their saved value; new installs start with it off.
+
 ## 0.5.5
 
 - A short line in Trade or General with only a portal word and one city ("port uc", "uc portal") is taken as a

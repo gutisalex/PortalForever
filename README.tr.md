@@ -61,7 +61,9 @@ Sürüm 0.5.5. Her şey oyunun içinde çalışır. Masaüstü programı yoktur,
 - **Seçenekler sayfası.** Portal Forever, Esc > Options > AddOns listesinde de var; oradaki butonlar addonun kendi
   penceresini açar.
 - **Tip takibi.** Bugün, bu oturum ve toplam kazanç; son 14 gün; isimleriyle son tipler.
-- **Büyük tipe hediye.** Trade'e en az 50 gümüş koyana aynı pencereye 1 stack su ve 1 stack yemek eklenir.
+- **Su/yemek (isteğe bağlı).** "Su/yemeği trade penceresine koy" kapalıyken hiç su/yemek satılmaz; açınca sadece
+  müşterinin istediği su/yemek eklenir, sadece portal isteyene hiçbir şey eklenmez. Büyük tip de aynı istenen
+  stack'leri tamamlar.
 - **Mahsur oyuncular.** *Scroll of Liminal Passage* ile hearthstone'u olmayan oyuncunun yanına gidip portalı orada
   açarsınız.
 - **Kilitli kutular.** *Scroll of Khadgar's Unlocking* ile 125 seviyeye kadar kutuları trade penceresinden açarsınız.
@@ -202,8 +204,10 @@ Portal büyünüz tamamlanınca:
 
 Sıradaki bir oyuncuyla trade açılınca:
 
-- su ve yemek stack'leri konur (0,3 saniyede bir);
-- oyuncu **50 gümüş ya da daha fazla** koyarsa, zaten almadığı şeyler için hediye (1 su + 1 yemek stack'i) eklenir;
+- **Su/yemeği trade penceresine koy** açıkken istediği su/yemek konur (0,3 saniyede bir); kapalıyken hiçbir şey
+  konmaz ve su/yemek istekleri alınmaz;
+- oyuncu **50 gümüş ya da daha fazla** koyarsa, istediği su/yemek tazelenir (varsayılan 1'er stack); istemediği tür
+  hiçbir zaman eklenmez;
 - trade tamamlanınca tip, trade sırasında kazandığınız para olarak hesaplanır.
 
 Tip bugünün toplamına ve tip listesine eklenir. Oyuncu `thanks` fısıltısını alır ("Thank you for the 1g tip,
@@ -258,11 +262,12 @@ Varsayılan olarak müşteri başına 2 stack su ve 1 stack yemek verilir; mikta
 Addon bildiğiniz en yüksek rank'la büyü yapar. Varsayılan olarak 2 stack su ve 1 stack yemeği hazır tutar ve trade
 penceresini kendisi doldurur.
 
-### Büyük tipe hediye
-Portallar sekmesinde: `[x] En az [0]a [50]g [0]b tip koyana [1] stack su + [1] stack yemek hediye`.
-Miktarın altın, gümüş ve bakır için ayrı kutusu var: 1 altın için 100 gümüş değil, altın kutusuna 1 yazın.
-Hediye aynı trade penceresine konur, siz sadece kabul edersiniz. Zaten su alan oyuncu sadece yemeği alır, yemek
-alan da sadece suyu.
+### Su/yemek (isteğe bağlı)
+Portallar sekmesindeki Su ve yemek bölümünde **[ ] Su/yemeği trade penceresine koy** varsayılan olarak kapalıdır:
+açana kadar hiç su/yemek satılmaz (su/yemek istekleri alınmaz, stok yapılmaz). Açıkken sadece müşterinin istediği
+türler konur: sadece portal isteyen hiçbir şey almaz, sadece su isteyen yemek almaz.
+Altındaki büyük tip satırı (`En az [0]a [50]g [0]b tip koyana [1] stack su + [1] stack yemek`) sadece istenen
+stack'leri tamamlar (anahtar açıkken).
 
 ### Mahsur oyuncular (Scroll of Liminal Passage)
 *"Teleport to a party member. Both you and the target must be resting at an inn or city."*
@@ -366,7 +371,7 @@ Resimler İngilizce arayüzden (Türkçe arayüzün düzeni aynı); oyuncu isiml
 | Sekme | İçinde |
 |---|---|
 | **Satış** | **Servis** düğmeli kazanç bandı, sıradaki iş, sıra (oyuncu, istek, durum, tip, Davet / Trade / X butonları) ve son 5 tip; **Kara liste (N)** butonu orada kara listeyi gösterir, her ismin yanında **Çıkar** butonuyla. Bir satıra sağ tıklayınca oyuncuya fısıldarsınız; X'e Shift ile tıklarsanız gruptan da çıkarılır. |
-| **Portallar** | Etiketli portal butonları; rune, su, yemek ve scroll sayıları; portal seçenekleri; su ve yemek miktarları; hazır tutulacak stok; büyük tipe hediye. |
+| **Portallar** | Etiketli portal butonları; rune, su, yemek ve scroll sayıları; portal seçenekleri; su ve yemek miktarları; hazır tutulacak stok; büyük tipe su/yemek. |
 | **Reklam** | Canlı önizlemeli ve karakter sayaçlı reklam metni, fiyat, kanal, hatırlatma dakikası, gönder butonu; fiyatı ve seçenekleriyle mahsur oyuncu reklamı. |
 | **Geçmiş** | Son 14 gün (müşteri, portal, su, yemek, kazanç), son 18 tip ve sıfırlama butonu. |
 | **Ayarlar** | Otomatik işler, çıkarma süresi, ne sattığınız, kutu seviyesi, görünüm, dinlenen kanallar, yok sayılanlar ve kara liste, ekran uyarısı, Portal sohbet sekmesi ve fısıltı sekmeleri ve seçilebilir sekiz simgesiyle başınızdaki işaret. |
@@ -438,7 +443,8 @@ Bütün ayarlar hesap bazında `PortalForeverDB` içinde saklanır. Başlıca va
 | Hazır tutulacak stok: su / yemek | 2 / 1 stack | Portallar |
 | Portaldan önce tip iste | kapalı | Portallar |
 | Portal müşterisine tip için trade aç | açık | Portallar |
-| Büyük tipe hediye | açık, 50 gümüş, 1 su + 1 yemek | Portallar |
+| Su/yemeği trade penceresine koy | kapalı | Portallar |
+| Büyük tipe su/yemek | açık, 50 gümüş, 1 su + 1 yemek | Portallar |
 | Reklam hatırlatma | 5 dk | Reklam |
 | Reklamda portal linkleri | açık | Reklam |
 | Mahsur oyuncu / varınca tip / fiyat | açık / açık / "1g+ tip" | Reklam |
@@ -517,7 +523,7 @@ komutları (`/pf`) ve ayarları aynıdır. Oyun farklı olduğu için farklı ol
   Sadece büyücünüzün bildiği portallara buton çıkar (çoğu portal eğitmeninden öğrenilir); çubuğun altında satırlar
   halinde, en kalabalık şehirler önce. Hiç portal bilmeyen büyücü hepsini gri görür.
 - **Su ve yemek yerine Mana Bun**: retail'de tek bir Conjure Refreshment büyüsü var. "water", "food", "table" ve
-  "mana buns" isteklerinin hepsi Mana Bun isteği sayılır. Büyük tip hediyesi 20 altın ve üstüne bir stack Mana Bun.
+  "mana buns" isteklerinin hepsi Mana Bun isteği sayılır. Büyük tip tamamlaması 20 altın ve üstüne bir stack Mana Bun.
 - **Rune of Portals, kutu açma ve mahsur oyuncu servisi yok**: retail portalları reagent istemez, scroll'lar WoW
   Forever eşyalarıdır.
 - **Reklam Trade (Services) kanalına gider**; şehirlerde hizmet reklamı için olan kanal.

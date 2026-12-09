@@ -320,8 +320,8 @@ end
 function Core.conjText()
 	local _, wi = Core.knownRank(ns.CONJURE_WATER)
 	local _, fi = Core.knownRank(ns.CONJURE_FOOD)
-	local w = db.sellWater and wi and ns.CONJURE_LEVELS[wi]
-	local f = db.sellFood and fi and ns.CONJURE_LEVELS[fi]
+	local w = db.autoFillTrade and db.sellWater and wi and ns.CONJURE_LEVELS[wi]
+	local f = db.autoFillTrade and db.sellFood and fi and ns.CONJURE_LEVELS[fi]
 	if w and f then
 		if w == f then return string.format(" + lvl %d water & food", w) end
 		return string.format(" + lvl %d water & lvl %d food", w, f)
@@ -1099,6 +1099,7 @@ function Core.handleRequest(sender, req, source, direct, group)
 	end
 	if not db.sellWater then req.water = false end
 	if not db.sellFood then req.food = false end
+	if not db.autoFillTrade then req.water, req.food = false, false end
 	-- "WTB water lvl 55" in public from a mage who makes level 45: not for us (a whisper is answered, and the whisper
 	-- says the level we give)
 	if not direct and req.level then
@@ -1466,6 +1467,7 @@ end
 function Core.fillTrade()
 	local t = trade
 	if not (t and t.entry) then return end
+	if not db.autoFillTrade then return end
 	local e = t.entry
 	local level = Core.levelOf(e, nil) or Core.levelOf(nil, "NPC")
 	local kinds = {}
@@ -1482,30 +1484,29 @@ function Core.fillTrade()
 	end
 end
 
--- A tip of at least db.bonusMinCopper: water and food stacks as a gift, for the kinds the player is not getting yet.
+-- A tip of at least db.bonusMinCopper tops up the water/food the customer asked for. Only the requested kinds are
+-- added, and only while "Put water/food in the trade window" is on, so a portal-only trade stays portal-only.
 local function giveBonus(t)
-	if t.bonusGiven or not (db.enabled and db.bonusOn) then return end
+	if t.bonusGiven or not (db.enabled and db.bonusOn and db.autoFillTrade) then return end
 	local min = tonumber(db.bonusMinCopper) or 0
 	if min <= 0 or (t.money or 0) < min then return end
+	local e = t.entry
+	if not e or not (e.water or e.food) then return end
 	t.bonusGiven = true
-	local level = (t.entry and Core.levelOf(t.entry)) or Core.levelOf(nil, "NPC")
+	local level = Core.levelOf(e) or Core.levelOf(nil, "NPC")
 	local kinds = {}
-	if not t.plannedWater and (t.water or 0) == 0 then
+	if e.water and not t.plannedWater and (t.water or 0) == 0 then
 		for _, ids in ipairs(stacksOf(Core.usableItems(ns.WATER_ITEMS, level), db.bonusWater)) do kinds[#kinds + 1] = ids end
 	end
-	if not t.plannedFood and (t.food or 0) == 0 then
+	if e.food and not t.plannedFood and (t.food or 0) == 0 then
 		for _, ids in ipairs(stacksOf(Core.usableItems(ns.FOOD_ITEMS, level), db.bonusFood)) do kinds[#kinds + 1] = ids end
 	end
 	if #kinds == 0 then return end
 	local n = placeInTrade(t, kinds)
-	local who = (t.entry and t.entry.short) or t.name or "?"
-	if n > 0 then
-		Print(string.format(L("%s %s tip koydu: hediye su/yemek trade'e ekleniyor.", "%s put in a %s tip: adding gift water/food to the trade."),
-			tostring(who), Core.money(t.money)))
-	else
-		Print(string.format(L("%s %s tip koydu ama çantada hediye için su/yemek yok.", "%s put in a %s tip, but there is no water/food in the bags for a gift."),
-			tostring(who), Core.money(t.money)))
-	end
+	local who = e.short or t.name or "?"
+	local added = L("%s %s tip koydu: istediği su/yemek trade'e ekleniyor.", "%s put in a %s tip: adding the requested water/food to the trade.")
+	local empty = L("%s %s tip koydu ama çantada istediği su/yemek yok.", "%s put in a %s tip, but there is no requested water/food in the bags.")
+	Print(string.format(n > 0 and added or empty, tostring(who), Core.money(t.money)))
 end
 
 local function playerMoney()
@@ -1801,10 +1802,10 @@ computeAction = function()
 	end
 
 	-- 4. keep some stock ready
-	if db.sellWater and waterSpell and haveW < (tonumber(db.keepWater) or 0) * ns.STACK_SIZE then
+	if db.autoFillTrade and db.sellWater and waterSpell and haveW < (tonumber(db.keepWater) or 0) * ns.STACK_SIZE then
 		return { kind = "spell", spell = Core.spellName(waterSpell), icon = ns.ICON_WATER, text = string.format(L("Stok için su yap (%d)", "Conjure water for stock (%d)"), haveW) }
 	end
-	if db.sellFood and foodSpell and haveF < (tonumber(db.keepFood) or 0) * ns.STACK_SIZE then
+	if db.autoFillTrade and db.sellFood and foodSpell and haveF < (tonumber(db.keepFood) or 0) * ns.STACK_SIZE then
 		return { kind = "spell", spell = Core.spellName(foodSpell), icon = ns.ICON_FOOD, text = string.format(L("Stok için yemek yap (%d)", "Conjure food for stock (%d)"), haveF) }
 	end
 

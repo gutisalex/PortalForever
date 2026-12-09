@@ -59,8 +59,9 @@ Version 0.5.5. Everything runs inside the game. There is no desktop program and 
   ("I'm here: [Map Pin Location] - look for the star over my head!"). A click on it puts the pin on their map.
 - **Options page**: Portal Forever is listed under Esc > Options > AddOns, with buttons into its own window.
 - **Tip tracking**: today, this session, all time, the last 14 days and the last tips with names.
-- **Gift for big tips**: a player who puts at least 50 silver in the trade gets a stack of water and a stack of food
-  added to the same trade.
+- **Water and food (opt-in)**: the "Put water/food in the trade window" switch is off by default, so no supplies are
+  sold until you turn it on. When on, only the water/food the customer asked for is added; a portal-only trade stays
+  portal-only. A big tip tops up the same requested stacks.
 - **Stuck players**: with *Scroll of Liminal Passage* you go to a player who has no hearthstone and open the portal
   next to them.
 - **Lockboxes**: with *Scroll of Khadgar's Unlocking* you open lockboxes up to level 125 through the trade window.
@@ -203,9 +204,10 @@ When your portal spell goes off:
 
 When a trade opens with a player in the queue:
 
-- their water and food stacks are put in (one every 0.3 seconds);
-- if they put **50 silver or more** in, the gift (1 water + 1 food stack) is added for anything they are not
-  already getting;
+- with **Put water/food in the trade window** on, the water and food they asked for is put in (one every 0.3
+  seconds); off, nothing is put in and supply requests are not taken;
+- if they put **50 silver or more** in, the requested water/food is topped up (1 stack each by default); a kind they
+  did not ask for is never added;
 - when the trade completes, the tip is the gold you gained during the trade.
 
 The tip is added to today's total and to the tip list. The player gets the `thanks` whisper ("Thank you for the 1g
@@ -261,11 +263,13 @@ The default is 2 stacks of water and 1 stack of food per customer; a customer wh
 addon conjures with the highest rank you know. It keeps a stock ready (2 stacks of water and 1 of food by default)
 and fills the trade window by itself.
 
-### Gift for big tips
-On the Portals tab: `[x] At least [0]g [50]s [0]c tip gets [1] stack of water + [1] stack of food as a gift`.
-The amount has a box each for gold, silver and copper: for 1 gold write 1 in the gold box, not 100 silver.
-The gift goes into the same trade window, so you only press Accept. A player who already gets water receives only
-the food, and the other way round.
+### Water and food (opt-in)
+On the Water and food part of the Portals tab, **[ ] Put water/food in the trade window** is off by default: until
+you switch it on, no water or food is sold at all (supply requests are not taken and no stock is conjured). With it
+on, only the kinds the customer asked for are put in the trade: a portal-only customer gets nothing, and a water-only
+customer gets no food.
+The big-tip row below it (`At least [0]g [50]s [0]c tip gets [1] stack of water + [1] stack of food`) tops up the
+requested stacks only, while the switch is on.
 
 ### Stuck players (Scroll of Liminal Passage)
 *"Teleport to a party member. Both you and the target must be resting at an inn or city."*
@@ -375,7 +379,7 @@ The pictures show the English interface (the Turkish one has the same layout); p
 | Tab | What it has |
 |---|---|
 | **Sales** | Earnings band with the **Service** switch, the next action, the queue (player, request, status, tip, Invite / Trade / X buttons) and the last 5 tips; the **Blacklist (N)** button shows the blacklist there instead, each name with a **Remove** button. Right-click a row to whisper the player; Shift-click X to also remove them from the group. |
-| **Portals** | Portal buttons with labels, runes, water, food and scroll counts, the portal options, water and food amounts, stock to keep, and the big-tip gift. |
+| **Portals** | Portal buttons with labels, runes, water, food and scroll counts, the portal options, water and food amounts, stock to keep, and the big-tip top-up. |
 | **Advert** | Advert text with a live preview and character count, price, channel, reminder minutes, the send button, and the stuck-player advert with its price and options. |
 | **History** | The last 14 days (customers, portals, water, food, earnings), the last 18 tips and a reset button. |
 | **Settings** | Automatic actions, removal delay, what you sell, lockbox level, look, channels to listen to, the ignore list and the blacklist, on-screen alerts, the Portal chat tab and whisper tabs, and the mark over your head with its eight icons to pick from. |
@@ -447,7 +451,8 @@ All settings are saved per account in `PortalForeverDB`. The main defaults:
 | Stock to keep: water / food | 2 / 1 stacks | Portals |
 | Ask for the tip before the portal | off | Portals |
 | Trade portal customers for the tip | on | Portals |
-| Big-tip gift | on, 50 silver, 1 water + 1 food | Portals |
+| Put water/food in the trade window | off | Portals |
+| Big-tip water/food | on, 50 silver, 1 water + 1 food | Portals |
 | Advert reminder | 5 min | Advert |
 | Portal links in the advert | on | Advert |
 | Stuck players / tip on arrival / price | on / on / "1g+ tip" | Advert |
@@ -524,7 +529,7 @@ the commands (`/pf`) and the settings are the same. What is different, because t
   capitals. Only the portals your mage knows get a button (most are learned from a portal trainer), in rows under
   the bar, the busiest cities first. A mage who knows none yet sees them all, grey.
 - **Mana Buns** in place of water and food: retail has one Conjure Refreshment spell. "water", "food", "table" and
-  "mana buns" requests all become a Mana Bun request. The big-tip gift is a stack of Mana Buns for 20 gold or more.
+  "mana buns" requests all become a Mana Bun request. The big-tip top-up is a stack of Mana Buns for 20 gold or more.
 - **No Rune of Portals, no lockboxes, no stuck-player service**: retail portals need no reagent, and the scrolls
   are WoW Forever items.
 - **The advert goes to Trade (Services)**, the city channel for service adverts.
